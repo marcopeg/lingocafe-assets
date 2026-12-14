@@ -67,6 +67,26 @@ files and do not negotiate.
 
 Missing assets return `404` with `Cache-Control: no-store`.
 
+## Responsive book covers
+
+The coordinated book publisher prepares cover renditions under
+`src/books/<source-sha256>-<width>.webp` at 240, 480, 720 and 1024 px.
+It also prepares AVIF at 240, 480 and 720 px. A rendition is capped at
+the source width. Keep the original file and previously published rendition
+bytes alongside the new files, since browsers and CDNs cache them by URL.
+
+To backfill from the LingoCafe wrapper, run
+`node app/apps/electron/scripts/book-publication/backfill-cover-variants.mjs`.
+It uses the website's installed Sharp dependency and resolves catalogue,
+chapter-cover and legacy reader artwork. It adds missing renditions here
+and writes the derived legacy lookup in the reader checkout.
+
+Release assets before the website or reader code that references the variants.
+After releasing, use `curl -fsSI` against public WebP and AVIF rendition URLs.
+Check for HTTP 200, the corresponding image media type and
+`Cache-Control: public, max-age=31536000, immutable`. If a CDN fronts the
+origin, check that repeated requests report an edge cache hit.
+
 ## Development
 
 Build the local image:
